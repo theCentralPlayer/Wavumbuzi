@@ -3,931 +3,345 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Wavumbuzi — Discover Local Gems</title>
-<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<title>Wavumbuzi — Discover Nchiru's Local Businesses</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <style>
   :root {
-    --sun: #F4A11D;
-    --terracotta: #C9572A;
-    --forest: #2A6B4A;
-    --cream: #FDF6E8;
-    --ink: #1A1209;
-    --coral: #EF6C45;
-    --sage: #7AAF6E;
-    --sky: #4A9BB8;
-    --offwhite: #FAF3E0;
+    --moss:     #2D5016;
+    --fern:     #4A7C2F;
+    --sage:     #7FAF5A;
+    --mist:     #C8DDB0;
+    --soil:     #6B3D1E;
+    --bark:     #9C6235;
+    --clay:     #C4814A;
+    --cream:    #F5F0E8;
+    --offwhite: #EEE8DA;
+    --ink:      #1A1A0F;
+    --gold:     #D4A535;
   }
 
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
   html { scroll-behavior: smooth; }
+  body { font-family: 'DM Sans', sans-serif; background: var(--cream); color: var(--ink); overflow-x: hidden; }
 
-  body {
-    font-family: 'DM Sans', sans-serif;
-    background: var(--cream);
-    color: var(--ink);
-    overflow-x: hidden;
-  }
-
-  /* ── NOISE TEXTURE OVERLAY ── */
   body::before {
-    content: '';
-    position: fixed;
-    inset: 0;
-    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
-    pointer-events: none;
-    z-index: 999;
-    opacity: 0.5;
+    content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 999; opacity: 0.35;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
   }
 
   /* ── NAV ── */
   nav {
-    position: fixed;
-    top: 0; left: 0; right: 0;
-    z-index: 100;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 1.25rem 2.5rem;
-    background: rgba(253, 246, 232, 0.88);
-    backdrop-filter: blur(12px);
-    border-bottom: 1.5px solid rgba(201, 87, 42, 0.15);
+    position: fixed; top: 0; left: 0; right: 0; z-index: 500;
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 1.2rem 2.5rem;
+    background: rgba(245,240,232,0.92); backdrop-filter: blur(14px);
+    border-bottom: 1.5px solid rgba(45,80,22,0.1);
   }
-
-  .nav-logo {
-    font-family: 'Syne', sans-serif;
-    font-weight: 800;
-    font-size: 1.5rem;
-    letter-spacing: -0.02em;
-    color: var(--terracotta);
-    text-decoration: none;
-  }
-
-  .nav-logo span {
-    color: var(--sun);
-  }
-
-  .nav-links {
-    display: flex;
-    gap: 2rem;
-    list-style: none;
-  }
-
-  .nav-links a {
-    font-size: 0.875rem;
-    font-weight: 500;
-    color: var(--ink);
-    text-decoration: none;
-    letter-spacing: 0.02em;
-    transition: color 0.2s;
-  }
-
-  .nav-links a:hover { color: var(--terracotta); }
-
-  .nav-cta {
-    background: var(--terracotta);
-    color: var(--cream) !important;
-    padding: 0.5rem 1.25rem;
-    border-radius: 2rem;
-    transition: background 0.2s !important;
-  }
-
-  .nav-cta:hover { background: var(--ink) !important; color: var(--sun) !important; }
+  .nav-logo { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1.45rem; letter-spacing: -0.02em; color: var(--moss); text-decoration: none; }
+  .nav-logo span { color: var(--clay); }
+  .nav-links { display: flex; gap: 1.75rem; list-style: none; }
+  .nav-links a { font-size: 0.875rem; font-weight: 500; color: var(--ink); text-decoration: none; transition: color 0.2s; }
+  .nav-links a:hover { color: var(--moss); }
+  .nav-cta { background: var(--moss) !important; color: var(--cream) !important; padding: 0.45rem 1.2rem; border-radius: 2rem; transition: background 0.2s !important; }
+  .nav-cta:hover { background: var(--ink) !important; }
 
   /* ── HERO ── */
   .hero {
-    min-height: 100vh;
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    align-items: center;
-    padding: 8rem 2.5rem 4rem;
-    position: relative;
-    overflow: hidden;
-    gap: 3rem;
+    min-height: 100vh; display: grid; grid-template-columns: 1fr 1fr;
+    align-items: center; padding: 8rem 2.5rem 4rem; gap: 3rem;
+    position: relative; overflow: hidden;
   }
-
   .hero-bg {
-    position: absolute;
-    inset: 0;
+    position: absolute; inset: 0; pointer-events: none;
     background:
-      radial-gradient(ellipse 60% 60% at 80% 20%, rgba(244,161,29,0.18) 0%, transparent 60%),
-      radial-gradient(ellipse 50% 50% at 10% 80%, rgba(201,87,42,0.12) 0%, transparent 60%),
-      radial-gradient(ellipse 40% 40% at 50% 50%, rgba(42,107,74,0.06) 0%, transparent 70%);
-    pointer-events: none;
+      radial-gradient(ellipse 65% 65% at 85% 15%, rgba(127,175,90,0.2) 0%, transparent 60%),
+      radial-gradient(ellipse 50% 50% at 10% 85%, rgba(107,61,30,0.1) 0%, transparent 60%);
   }
-
-  /* Decorative circles */
-  .hero-bg::after {
-    content: '';
-    position: absolute;
-    width: 500px; height: 500px;
-    border-radius: 50%;
-    border: 1.5px dashed rgba(244,161,29,0.3);
-    right: -100px; top: 50%;
-    transform: translateY(-50%);
-    animation: spin 30s linear infinite;
+  .hero-mountain {
+    position: absolute; bottom: 0; left: 0; right: 0; height: 200px; pointer-events: none;
+    background: linear-gradient(to top, rgba(45,80,22,0.08), transparent);
+    clip-path: polygon(0% 100%, 6% 65%, 15% 78%, 26% 42%, 36% 66%, 50% 18%, 64% 56%, 73% 34%, 83% 61%, 91% 44%, 100% 68%, 100% 100%);
   }
+  .hero-text { position: relative; z-index: 2; animation: fadeUp 0.9s cubic-bezier(0.16,1,0.3,1) both; }
 
-  @keyframes spin { to { transform: translateY(-50%) rotate(360deg); } }
-
-  .hero-text {
-    position: relative;
-    z-index: 2;
-    animation: slideUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
-  }
-
-  @keyframes slideUp {
-    from { opacity: 0; transform: translateY(40px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
+  @keyframes fadeUp { from { opacity:0; transform:translateY(36px); } to { opacity:1; transform:translateY(0); } }
 
   .hero-eyebrow {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    font-size: 0.75rem;
-    font-weight: 500;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: var(--forest);
-    margin-bottom: 1.5rem;
-    background: rgba(42,107,74,0.1);
-    padding: 0.35rem 1rem;
-    border-radius: 2rem;
-    border: 1px solid rgba(42,107,74,0.2);
+    display: inline-flex; align-items: center; gap: 0.5rem; margin-bottom: 1.5rem;
+    font-size: 0.72rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--moss);
+    background: rgba(45,80,22,0.1); padding: 0.35rem 1rem; border-radius: 2rem; border: 1px solid rgba(45,80,22,0.18);
   }
+  .hero-eyebrow::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--sage); animation: blink 2.2s ease-in-out infinite; }
+  @keyframes blink { 0%,100%{opacity:1;} 50%{opacity:0.3;} }
 
-  .hero-eyebrow::before {
-    content: '';
-    width: 6px; height: 6px;
-    border-radius: 50%;
-    background: var(--sage);
-    animation: pulse 2s ease-in-out infinite;
-  }
+  h1 { font-family: 'Syne', sans-serif; font-size: clamp(2.8rem,5.2vw,4.8rem); font-weight: 800; line-height: 0.96; letter-spacing: -0.03em; margin-bottom: 1.5rem; }
+  .l1 { display: block; color: var(--ink); }
+  .l2 { display: block; color: var(--moss); }
+  .l3 { display: block; color: transparent; -webkit-text-stroke: 2px var(--clay); }
 
-  @keyframes pulse {
-    0%, 100% { opacity: 1; transform: scale(1); }
-    50% { opacity: 0.5; transform: scale(0.7); }
-  }
+  .hero-sub { font-size: 1.05rem; line-height: 1.75; color: rgba(26,26,15,0.58); max-width: 420px; margin-bottom: 2.5rem; font-weight: 300; }
 
-  h1 {
-    font-family: 'Syne', sans-serif;
-    font-size: clamp(3rem, 6vw, 5.5rem);
-    font-weight: 800;
-    line-height: 0.95;
-    letter-spacing: -0.03em;
-    margin-bottom: 1.5rem;
-  }
+  .hero-btns { display: flex; gap: 1rem; flex-wrap: wrap; }
+  .btn { display: inline-flex; align-items: center; gap: 0.45rem; font-family: 'Syne', sans-serif; font-weight: 600; font-size: 0.92rem; padding: 0.85rem 1.9rem; border-radius: 3rem; text-decoration: none; border: none; cursor: pointer; transition: all 0.25s cubic-bezier(0.34,1.56,0.64,1); }
+  .btn-solid { background: var(--moss); color: var(--cream); }
+  .btn-solid:hover { background: var(--ink); transform: scale(1.04) translateY(-1px); box-shadow: 0 8px 24px rgba(26,26,15,0.2); }
+  .btn-outline { background: transparent; color: var(--ink); border: 2px solid rgba(26,26,15,0.18); }
+  .btn-outline:hover { border-color: var(--moss); color: var(--moss); }
 
-  h1 .line1 { color: var(--ink); display: block; }
-  h1 .line2 { color: var(--terracotta); display: block; }
-  h1 .line3 { 
-    color: transparent;
-    -webkit-text-stroke: 2px var(--sun);
-    display: block;
-  }
+  .hero-stats { display: flex; gap: 2.5rem; margin-top: 3rem; padding-top: 2rem; border-top: 1px solid rgba(26,26,15,0.1); }
+  .sv { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1.9rem; color: var(--moss); display: block; }
+  .sl { font-size: 0.78rem; color: rgba(26,26,15,0.42); letter-spacing: 0.05em; }
 
-  .hero-sub {
-    font-size: 1.1rem;
-    font-weight: 300;
-    line-height: 1.7;
-    color: rgba(26,18,9,0.65);
-    max-width: 440px;
-    margin-bottom: 2.5rem;
-  }
+  /* HERO MOSAIC */
+  .hero-mosaic { position: relative; z-index: 2; display: grid; grid-template-columns: repeat(3,1fr); grid-template-rows: repeat(3,108px); gap: 0.7rem; animation: fadeUp 0.9s 0.18s cubic-bezier(0.16,1,0.3,1) both; }
+  .mc { border-radius: 1rem; overflow: hidden; cursor: pointer; transition: transform 0.3s cubic-bezier(0.34,1.56,0.64,1); }
+  .mc:hover { transform: scale(1.05); z-index: 5; }
+  .mc.big { grid-column: span 2; grid-row: span 2; }
+  .mc-in { width:100%; height:100%; display:flex; align-items:flex-end; padding:0.9rem; position:relative; }
+  .mc-in::before { content:''; position:absolute; inset:0; background: linear-gradient(to top, rgba(26,26,15,0.62) 0%, transparent 65%); }
+  .mc-lbl { position:relative; z-index:1; font-family:'Syne',sans-serif; font-weight:700; font-size:0.72rem; color:white; text-transform:uppercase; letter-spacing:0.06em; }
+  .mc-em { position:absolute; top:50%; left:50%; transform:translate(-50%,-62%); font-size:2rem; }
+  .mc.big .mc-em { font-size:3.2rem; }
+  .bg1 .mc-in { background: linear-gradient(135deg,#2D5016,#5A9E35); }
+  .bg2 .mc-in { background: linear-gradient(135deg,#6B3D1E,#C4814A); }
+  .bg3 .mc-in { background: linear-gradient(135deg,#5B8FA8,#2D5C73); }
+  .bg4 .mc-in { background: linear-gradient(135deg,#7FAF5A,#3D6B1E); }
+  .bg5 .mc-in { background: linear-gradient(135deg,#D4A535,#8B6315); }
 
-  .hero-actions {
-    display: flex;
-    gap: 1rem;
-    flex-wrap: wrap;
-  }
-
-  .btn-primary {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    background: var(--terracotta);
-    color: var(--cream);
-    font-family: 'Syne', sans-serif;
-    font-weight: 600;
-    font-size: 0.95rem;
-    padding: 0.875rem 2rem;
-    border-radius: 3rem;
-    text-decoration: none;
-    border: none;
-    cursor: pointer;
-    transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
-  }
-
-  .btn-primary:hover {
-    background: var(--ink);
-    transform: scale(1.04) translateY(-1px);
-    box-shadow: 0 8px 24px rgba(26,18,9,0.2);
-  }
-
-  .btn-secondary {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    background: transparent;
-    color: var(--ink);
-    font-family: 'Syne', sans-serif;
-    font-weight: 600;
-    font-size: 0.95rem;
-    padding: 0.875rem 2rem;
-    border-radius: 3rem;
-    text-decoration: none;
-    border: 2px solid rgba(26,18,9,0.2);
-    cursor: pointer;
-    transition: all 0.25s;
-  }
-
-  .btn-secondary:hover {
-    border-color: var(--terracotta);
-    color: var(--terracotta);
-  }
-
-  .hero-stats {
-    display: flex;
-    gap: 2.5rem;
-    margin-top: 3rem;
-    padding-top: 2rem;
-    border-top: 1px solid rgba(26,18,9,0.1);
-  }
-
-  .stat-val {
-    font-family: 'Syne', sans-serif;
-    font-weight: 800;
-    font-size: 2rem;
-    color: var(--terracotta);
-    display: block;
-  }
-
-  .stat-label {
-    font-size: 0.8rem;
-    color: rgba(26,18,9,0.5);
-    letter-spacing: 0.05em;
-  }
-
-  /* ── HERO MOSAIC ── */
-  .hero-mosaic {
-    position: relative;
-    z-index: 2;
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    grid-template-rows: repeat(3, 120px);
-    gap: 0.75rem;
-    animation: slideUp 0.8s 0.15s cubic-bezier(0.16, 1, 0.3, 1) both;
-  }
-
-  .mosaic-card {
-    border-radius: 1rem;
-    overflow: hidden;
-    position: relative;
-    cursor: pointer;
-    transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
-  }
-
-  .mosaic-card:hover { transform: scale(1.04); z-index: 5; }
-
-  .mosaic-card.big {
-    grid-column: span 2;
-    grid-row: span 2;
-  }
-
-  .mosaic-card .card-inner {
-    width: 100%; height: 100%;
-    display: flex;
-    align-items: flex-end;
-    padding: 1rem;
-    position: relative;
-    overflow: hidden;
-  }
-
-  .card-inner::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(to top, rgba(26,18,9,0.6) 0%, transparent 60%);
-  }
-
-  .card-label {
-    position: relative;
-    z-index: 1;
-    font-family: 'Syne', sans-serif;
-    font-weight: 700;
-    font-size: 0.75rem;
-    color: white;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-  }
-
-  /* Colourful placeholder backgrounds */
-  .mc-1 .card-inner { background: linear-gradient(135deg, #C9572A 0%, #F4A11D 100%); }
-  .mc-2 .card-inner { background: linear-gradient(135deg, #2A6B4A 0%, #7AAF6E 100%); }
-  .mc-3 .card-inner { background: linear-gradient(135deg, #4A9BB8 0%, #A8D8EA 100%); }
-  .mc-4 .card-inner { background: linear-gradient(135deg, #EF6C45 0%, #F4A11D 100%); }
-  .mc-5 .card-inner { background: linear-gradient(135deg, #6B3FA0 0%, #C69DD4 100%); }
-
-  /* Emoji icons in cards */
-  .card-emoji {
-    position: absolute;
-    top: 50%; left: 50%;
-    transform: translate(-50%, -60%);
-    font-size: 2.5rem;
-    filter: drop-shadow(0 2px 8px rgba(0,0,0,0.2));
-  }
-
-  .big .card-emoji { font-size: 4rem; }
-
-  /* ── SECTION SHARED ── */
-  section { padding: 6rem 2.5rem; }
-
-  .section-header {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    margin-bottom: 3rem;
-    flex-wrap: wrap;
-    gap: 1rem;
-  }
-
-  .section-tag {
-    font-size: 0.7rem;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.12em;
-    color: var(--terracotta);
-    margin-bottom: 0.5rem;
-    display: block;
-  }
-
-  .section-title {
-    font-family: 'Syne', sans-serif;
-    font-weight: 800;
-    font-size: clamp(1.8rem, 3vw, 2.8rem);
-    letter-spacing: -0.025em;
-    color: var(--ink);
-    line-height: 1.1;
-  }
-
-  .see-all {
-    font-family: 'Syne', sans-serif;
-    font-weight: 600;
-    font-size: 0.85rem;
-    color: var(--terracotta);
-    text-decoration: none;
-    display: flex;
-    align-items: center;
-    gap: 0.4rem;
-    transition: gap 0.2s;
-    white-space: nowrap;
-  }
-
-  .see-all:hover { gap: 0.75rem; }
+  /* ── SHARED ── */
+  section { padding: 5.5rem 2.5rem; }
+  .sh { display:flex; align-items:baseline; justify-content:space-between; margin-bottom:2.75rem; flex-wrap:wrap; gap:1rem; }
+  .stag { font-size:0.68rem; font-weight:700; text-transform:uppercase; letter-spacing:0.13em; color:var(--clay); margin-bottom:0.45rem; display:block; }
+  .stitle { font-family:'Syne',sans-serif; font-weight:800; font-size:clamp(1.75rem,2.8vw,2.6rem); letter-spacing:-0.024em; color:var(--ink); line-height:1.1; }
+  .seeall { font-family:'Syne',sans-serif; font-weight:600; font-size:0.82rem; color:var(--moss); text-decoration:none; display:flex; align-items:center; gap:0.4rem; transition:gap 0.2s; white-space:nowrap; }
+  .seeall:hover { gap:0.75rem; }
 
   /* ── CATEGORIES ── */
   #discover { background: var(--ink); }
+  #discover .stitle { color: var(--cream); }
+  #discover .stag { color: var(--gold); }
+  #discover .seeall { color: var(--gold); }
 
-  #discover .section-title { color: var(--cream); }
-  #discover .section-tag { color: var(--sun); }
-  #discover .see-all { color: var(--sun); }
-
-  .categories-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-    gap: 1rem;
-  }
-
+  .cat-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(172px,1fr)); gap:0.9rem; }
   .cat-card {
-    background: rgba(253,246,232,0.06);
-    border: 1px solid rgba(253,246,232,0.1);
-    border-radius: 1.25rem;
-    padding: 1.5rem 1.25rem;
-    cursor: pointer;
-    transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
-    text-align: center;
+    background: rgba(245,240,232,0.05); border: 1px solid rgba(245,240,232,0.08);
+    border-radius: 1.2rem; padding: 1.4rem 1.1rem; cursor: pointer; text-align: center;
+    transition: all 0.3s cubic-bezier(0.34,1.56,0.64,1);
   }
+  .cat-card:hover { background: rgba(212,165,53,0.1); border-color: rgba(212,165,53,0.32); transform: translateY(-4px); }
+  .cat-icon { font-size: 2.1rem; display: block; margin-bottom: 0.7rem; }
+  .cat-name { font-family:'Syne',sans-serif; font-weight:700; font-size:0.9rem; color:var(--cream); display:block; margin-bottom:0.2rem; }
+  .cat-count { font-size:0.72rem; color:rgba(245,240,232,0.32); }
 
-  .cat-card:hover {
-    background: rgba(244,161,29,0.12);
-    border-color: rgba(244,161,29,0.4);
-    transform: translateY(-4px);
-  }
-
-  .cat-icon {
-    font-size: 2.2rem;
-    display: block;
-    margin-bottom: 0.75rem;
-  }
-
-  .cat-name {
-    font-family: 'Syne', sans-serif;
-    font-weight: 700;
-    font-size: 0.95rem;
-    color: var(--cream);
-    display: block;
-    margin-bottom: 0.25rem;
-  }
-
-  .cat-count {
-    font-size: 0.75rem;
-    color: rgba(253,246,232,0.4);
-  }
-
-  /* ── PORTFOLIO / FEATURED ── */
+  /* ── PORTFOLIO ── */
   #portfolio { background: var(--offwhite); }
 
-  .portfolio-grid {
-    display: grid;
-    grid-template-columns: repeat(12, 1fr);
-    grid-auto-rows: 280px;
-    gap: 1rem;
-  }
+  .port-grid { display:grid; grid-template-columns:repeat(12,1fr); grid-auto-rows:280px; gap:1rem; }
+  .pc { border-radius:1.4rem; overflow:hidden; position:relative; cursor:pointer; }
+  .pc:nth-child(1) { grid-column:span 7; }
+  .pc:nth-child(2) { grid-column:span 5; }
+  .pc:nth-child(3) { grid-column:span 4; }
+  .pc:nth-child(4) { grid-column:span 4; }
+  .pc:nth-child(5) { grid-column:span 4; }
 
-  .port-card {
-    border-radius: 1.5rem;
-    overflow: hidden;
-    position: relative;
-    cursor: pointer;
-  }
-
-  .port-card:nth-child(1) { grid-column: span 7; }
-  .port-card:nth-child(2) { grid-column: span 5; }
-  .port-card:nth-child(3) { grid-column: span 4; }
-  .port-card:nth-child(4) { grid-column: span 4; }
-  .port-card:nth-child(5) { grid-column: span 4; }
-
-  .port-inner {
-    width: 100%; height: 100%;
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-end;
-    padding: 1.5rem;
-    position: relative;
-    overflow: hidden;
+  /* Placeholder image slot */
+  .pc-img {
+    width:100%; height:100%; position:relative; overflow:hidden;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    background: var(--offwhite);
+    border: 2px dashed rgba(45,80,22,0.2);
     transition: transform 0.4s ease;
   }
+  .pc:hover .pc-img { transform: scale(1.02); }
 
-  .port-card:hover .port-inner { transform: scale(1.02); }
+  /* Real image — add src to use */
+  .pc-img img {
+    position:absolute; inset:0; width:100%; height:100%; object-fit:cover;
+    display:block;
+  }
 
-  .port-inner::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(to top, rgba(26,18,9,0.75) 0%, rgba(26,18,9,0.1) 50%, transparent 100%);
+  .pc-img-hint {
+    display:flex; flex-direction:column; align-items:center; gap:0.5rem;
+    color: rgba(45,80,22,0.35); pointer-events:none; z-index:1; padding:1rem; text-align:center;
+  }
+  .pc-img-hint .hint-icon { font-size:2rem; }
+  .pc-img-hint p { font-size:0.75rem; line-height:1.4; font-weight:500; }
+
+  /* overlay always on top of image/hint */
+  .pc-overlay {
+    position:absolute; inset:0; z-index:2;
+    background: linear-gradient(to top, rgba(26,26,15,0.82) 0%, rgba(26,26,15,0.05) 55%, transparent 100%);
+    display:flex; flex-direction:column; justify-content:flex-end; padding:1.4rem;
+    transition: opacity 0.3s;
+  }
+  .pc:hover .pc-overlay { opacity:0.95; }
+
+  .pc-badge { display:inline-block; background:var(--gold); color:var(--ink); font-size:0.62rem; font-weight:700; text-transform:uppercase; letter-spacing:0.08em; padding:0.18rem 0.55rem; border-radius:2rem; margin-bottom:0.45rem; width:fit-content; }
+  .pc-name { font-family:'Syne',sans-serif; font-weight:800; font-size:1.1rem; color:white; line-height:1.2; margin-bottom:0.2rem; }
+  .pc-loc { font-size:0.78rem; color:rgba(255,255,255,0.55); }
+
+  /* ── MAP ── */
+  #map-section { background: var(--cream); padding-bottom: 0; }
+  #map-section .sh { padding: 0 0 0 0; margin-bottom: 2rem; }
+
+  #map {
+    width: 100%; height: 520px;
+    border-radius: 1.5rem; overflow: hidden;
+    box-shadow: 0 8px 40px rgba(26,26,15,0.12);
+    border: 2px solid rgba(45,80,22,0.1);
     z-index: 1;
   }
 
-  .port-content { position: relative; z-index: 2; }
-
-  .port-badge {
-    display: inline-block;
-    background: var(--sun);
-    color: var(--ink);
-    font-size: 0.65rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    padding: 0.2rem 0.6rem;
-    border-radius: 2rem;
-    margin-bottom: 0.5rem;
+  /* Leaflet popup custom style */
+  .leaflet-popup-content-wrapper {
+    border-radius: 0.9rem !important;
+    padding: 0 !important;
+    overflow: hidden;
+    box-shadow: 0 8px 32px rgba(26,26,15,0.18) !important;
+    border: none !important;
+    font-family: 'DM Sans', sans-serif !important;
   }
+  .leaflet-popup-content { margin: 0 !important; width: auto !important; }
+  .leaflet-popup-tip-container { display: none; }
 
-  .port-name {
-    font-family: 'Syne', sans-serif;
-    font-weight: 800;
-    font-size: 1.2rem;
-    color: white;
-    line-height: 1.2;
-    margin-bottom: 0.25rem;
-  }
-
-  .port-location {
-    font-size: 0.8rem;
-    color: rgba(255,255,255,0.65);
-    display: flex;
-    align-items: center;
-    gap: 0.25rem;
-  }
-
-  .port-emoji {
-    position: absolute;
-    top: 50%; left: 50%;
-    transform: translate(-50%, -65%);
-    font-size: 4rem;
-    filter: drop-shadow(0 4px 16px rgba(0,0,0,0.3));
-    z-index: 1;
-    transition: transform 0.3s;
-  }
-
-  .port-card:hover .port-emoji { transform: translate(-50%, -70%) scale(1.15); }
-
-  /* Business card backgrounds */
-  .pc-1 .port-inner { background: linear-gradient(160deg, #C9572A, #8B2500); }
-  .pc-2 .port-inner { background: linear-gradient(160deg, #2A6B4A, #0D3D26); }
-  .pc-3 .port-inner { background: linear-gradient(160deg, #4A9BB8, #1A5C73); }
-  .pc-4 .port-inner { background: linear-gradient(160deg, #F4A11D, #B56B00); }
-  .pc-5 .port-inner { background: linear-gradient(160deg, #7B3FA0, #3D1466); }
+  .map-popup { padding: 1rem 1.25rem 1rem; min-width: 180px; }
+  .map-popup-badge { display:inline-block; background:var(--moss); color:var(--cream); font-size:0.6rem; font-weight:700; text-transform:uppercase; letter-spacing:0.08em; padding:0.15rem 0.5rem; border-radius:2rem; margin-bottom:0.4rem; }
+  .map-popup-name { font-family:'Syne',sans-serif; font-weight:800; font-size:1rem; color:var(--ink); line-height:1.2; margin-bottom:0.2rem; }
+  .map-popup-loc { font-size:0.78rem; color:rgba(26,26,15,0.5); display:flex; align-items:center; gap:0.2rem; }
 
   /* ── HOW IT WORKS ── */
-  #how-it-works {
-    background: var(--cream);
-    text-align: center;
+  #how { background: var(--offwhite); text-align:center; }
+  #how .sh { justify-content:center; flex-direction:column; align-items:center; }
+
+  .steps { display:grid; grid-template-columns:repeat(3,1fr); gap:2rem; position:relative; }
+  .steps::before {
+    content:''; position:absolute; top:2.4rem;
+    left:calc(16.666% + 2rem); right:calc(16.666% + 2rem); height:1.5px;
+    background: repeating-linear-gradient(to right, var(--moss) 0, var(--moss) 8px, transparent 8px, transparent 16px);
   }
-
-  #how-it-works .section-header { justify-content: center; text-align: center; flex-direction: column; align-items: center; }
-
-  .steps-row {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 2rem;
-    margin-top: 1rem;
-    position: relative;
+  .step { display:flex; flex-direction:column; align-items:center; gap:0.9rem; padding:2rem 1.5rem; }
+  .step-n {
+    width:4.8rem; height:4.8rem; border-radius:50%; background:var(--moss); color:var(--cream);
+    font-family:'Syne',sans-serif; font-weight:800; font-size:1.4rem;
+    display:flex; align-items:center; justify-content:center; position:relative; z-index:1;
+    box-shadow: 0 4px 18px rgba(45,80,22,0.3); transition:transform 0.3s cubic-bezier(0.34,1.56,0.64,1);
   }
-
-  .steps-row::before {
-    content: '';
-    position: absolute;
-    top: 2.5rem;
-    left: calc(16.666% + 2rem);
-    right: calc(16.666% + 2rem);
-    height: 1.5px;
-    background: repeating-linear-gradient(to right, var(--terracotta) 0, var(--terracotta) 8px, transparent 8px, transparent 16px);
-  }
-
-  .step {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 1rem;
-    padding: 2rem 1.5rem;
-  }
-
-  .step-num {
-    width: 5rem; height: 5rem;
-    border-radius: 50%;
-    background: var(--terracotta);
-    color: var(--cream);
-    font-family: 'Syne', sans-serif;
-    font-weight: 800;
-    font-size: 1.5rem;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    position: relative;
-    z-index: 1;
-    box-shadow: 0 4px 20px rgba(201,87,42,0.35);
-    transition: transform 0.3s cubic-bezier(0.34,1.56,0.64,1);
-  }
-
-  .step:hover .step-num { transform: scale(1.12) rotate(-6deg); }
-
-  .step-title {
-    font-family: 'Syne', sans-serif;
-    font-weight: 700;
-    font-size: 1.1rem;
-  }
-
-  .step-desc {
-    font-size: 0.9rem;
-    color: rgba(26,18,9,0.55);
-    line-height: 1.65;
-  }
-
-  /* ── SUBMIT FORM ── */
-  #submit {
-    background: linear-gradient(160deg, var(--terracotta) 0%, #8B2500 100%);
-    position: relative;
-    overflow: hidden;
-  }
-
-  #submit::before {
-    content: '';
-    position: absolute;
-    width: 600px; height: 600px;
-    border-radius: 50%;
-    background: rgba(244,161,29,0.08);
-    right: -150px; top: -150px;
-  }
-
-  #submit::after {
-    content: '';
-    position: absolute;
-    width: 400px; height: 400px;
-    border-radius: 50%;
-    border: 1px solid rgba(253,246,232,0.1);
-    left: -100px; bottom: -100px;
-  }
-
-  .form-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 4rem;
-    align-items: start;
-    position: relative;
-    z-index: 2;
-  }
-
-  #submit .section-title { color: var(--cream); }
-  #submit .section-tag { color: var(--sun); }
-
-  .form-tagline {
-    font-size: 1rem;
-    color: rgba(253,246,232,0.7);
-    line-height: 1.7;
-    margin-top: 1rem;
-  }
-
-  .form-perks {
-    list-style: none;
-    margin-top: 2rem;
-    display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
-  }
-
-  .form-perks li {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    font-size: 0.9rem;
-    color: rgba(253,246,232,0.85);
-  }
-
-  .form-perks li::before {
-    content: '✓';
-    width: 1.5rem; height: 1.5rem;
-    border-radius: 50%;
-    background: rgba(253,246,232,0.15);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 0.7rem;
-    flex-shrink: 0;
-    color: var(--sun);
-    font-weight: 700;
-  }
-
-  .submission-form {
-    background: var(--cream);
-    border-radius: 2rem;
-    padding: 2.5rem;
-  }
-
-  .form-row {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 1rem;
-  }
-
-  .field {
-    display: flex;
-    flex-direction: column;
-    gap: 0.4rem;
-    margin-bottom: 1rem;
-  }
-
-  .field.full { grid-column: span 2; }
-
-  label {
-    font-size: 0.8rem;
-    font-weight: 600;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    color: rgba(26,18,9,0.55);
-  }
-
-  input, select, textarea {
-    font-family: 'DM Sans', sans-serif;
-    font-size: 0.95rem;
-    color: var(--ink);
-    background: white;
-    border: 1.5px solid rgba(26,18,9,0.12);
-    border-radius: 0.75rem;
-    padding: 0.75rem 1rem;
-    outline: none;
-    transition: border-color 0.2s, box-shadow 0.2s;
-    width: 100%;
-  }
-
-  input:focus, select:focus, textarea:focus {
-    border-color: var(--terracotta);
-    box-shadow: 0 0 0 3px rgba(201,87,42,0.1);
-  }
-
-  textarea { resize: vertical; min-height: 100px; }
-
-  .file-drop {
-    border: 2px dashed rgba(26,18,9,0.15);
-    border-radius: 0.75rem;
-    padding: 1.5rem;
-    text-align: center;
-    cursor: pointer;
-    transition: all 0.2s;
-    background: rgba(244,161,29,0.04);
-  }
-
-  .file-drop:hover {
-    border-color: var(--terracotta);
-    background: rgba(201,87,42,0.04);
-  }
-
-  .file-drop-icon { font-size: 1.5rem; margin-bottom: 0.35rem; }
-  .file-drop p { font-size: 0.85rem; color: rgba(26,18,9,0.5); }
-  .file-drop strong { color: var(--terracotta); }
-
-  .form-submit {
-    width: 100%;
-    background: var(--terracotta);
-    color: var(--cream);
-    font-family: 'Syne', sans-serif;
-    font-weight: 700;
-    font-size: 1rem;
-    border: none;
-    border-radius: 3rem;
-    padding: 1rem 2rem;
-    cursor: pointer;
-    transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
-    margin-top: 0.5rem;
-    letter-spacing: 0.02em;
-  }
-
-  .form-submit:hover {
-    background: var(--ink);
-    transform: scale(1.02);
-    box-shadow: 0 8px 24px rgba(26,18,9,0.25);
-  }
-
-  /* ── SUCCESS STATE ── */
-  .success-msg {
-    display: none;
-    text-align: center;
-    padding: 2rem;
-  }
-  .success-msg.show { display: block; }
-  .success-msg .big-check { font-size: 3rem; margin-bottom: 1rem; }
-  .success-msg h3 {
-    font-family: 'Syne', sans-serif;
-    font-weight: 800;
-    font-size: 1.5rem;
-    color: var(--forest);
-    margin-bottom: 0.5rem;
-  }
-  .success-msg p { color: rgba(26,18,9,0.6); font-size: 0.9rem; }
+  .step:hover .step-n { transform:scale(1.12) rotate(-6deg); }
+  .step h3 { font-family:'Syne',sans-serif; font-weight:700; font-size:1.05rem; }
+  .step p { font-size:0.88rem; color:rgba(26,26,15,0.5); line-height:1.65; }
 
   /* ── TESTIMONIALS ── */
-  #stories { background: var(--offwhite); }
+  #stories { background: var(--cream); }
+  .testi-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:1.4rem; }
+  .tcard { background:white; border-radius:1.4rem; padding:1.9rem; border:1px solid rgba(26,26,15,0.06); transition:transform 0.3s, box-shadow 0.3s; }
+  .tcard:hover { transform:translateY(-4px); box-shadow:0 16px 36px rgba(26,26,15,0.07); }
+  .tquote { font-size:0.95rem; line-height:1.72; color:rgba(26,26,15,0.7); font-style:italic; margin-bottom:1.4rem; }
+  .tauthor { display:flex; align-items:center; gap:0.85rem; }
+  .tavatar { width:2.6rem; height:2.6rem; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:1.1rem; flex-shrink:0; }
+  .ta1 { background:linear-gradient(135deg,#2D5016,#7FAF5A); }
+  .ta2 { background:linear-gradient(135deg,#6B3D1E,#C4814A); }
+  .ta3 { background:linear-gradient(135deg,#5B8FA8,#C8DDB0); }
+  .tname { font-family:'Syne',sans-serif; font-weight:700; font-size:0.88rem; }
+  .tbiz { font-size:0.76rem; color:var(--moss); }
 
-  .testimonials-row {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 1.5rem;
-  }
+  /* ── SUBMIT ── */
+  #submit { background:linear-gradient(155deg,var(--moss) 0%,#0D2208 100%); position:relative; overflow:hidden; }
+  #submit::before { content:''; position:absolute; width:480px; height:480px; border-radius:50%; background:rgba(127,175,90,0.06); right:-80px; top:-80px; }
+  #submit::after  { content:''; position:absolute; width:320px; height:320px; border-radius:50%; border:1px solid rgba(245,240,232,0.06); left:-70px; bottom:-70px; }
+  .form-wrap { display:grid; grid-template-columns:1fr 1fr; gap:4rem; align-items:start; position:relative; z-index:2; }
+  #submit .stitle { color:var(--cream); }
+  #submit .stag { color:var(--gold); }
+  .form-tagline { font-size:0.98rem; color:rgba(245,240,232,0.62); line-height:1.72; margin-top:0.9rem; }
+  .perks { list-style:none; margin-top:1.8rem; display:flex; flex-direction:column; gap:0.7rem; }
+  .perks li { display:flex; align-items:center; gap:0.7rem; font-size:0.88rem; color:rgba(245,240,232,0.78); }
+  .perks li::before { content:'✓'; width:1.4rem; height:1.4rem; border-radius:50%; background:rgba(245,240,232,0.1); display:flex; align-items:center; justify-content:center; font-size:0.65rem; flex-shrink:0; color:var(--gold); font-weight:700; }
 
-  .testi-card {
-    background: white;
-    border-radius: 1.5rem;
-    padding: 2rem;
-    border: 1px solid rgba(26,18,9,0.06);
-    transition: transform 0.3s, box-shadow 0.3s;
-  }
+  .sform { background:var(--cream); border-radius:1.8rem; padding:2.25rem; }
+  .frow { display:grid; grid-template-columns:1fr 1fr; gap:0.9rem; }
+  .field { display:flex; flex-direction:column; gap:0.38rem; margin-bottom:0.9rem; }
+  .field.full { grid-column:span 2; }
+  label { font-size:0.75rem; font-weight:600; letter-spacing:0.04em; text-transform:uppercase; color:rgba(26,26,15,0.48); }
+  input,select,textarea { font-family:'DM Sans',sans-serif; font-size:0.93rem; color:var(--ink); background:white; border:1.5px solid rgba(26,26,15,0.11); border-radius:0.7rem; padding:0.7rem 0.95rem; outline:none; transition:border-color 0.2s,box-shadow 0.2s; width:100%; }
+  input:focus,select:focus,textarea:focus { border-color:var(--moss); box-shadow:0 0 0 3px rgba(45,80,22,0.1); }
+  textarea { resize:vertical; min-height:95px; }
 
-  .testi-card:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 16px 40px rgba(26,18,9,0.08);
-  }
+  .file-drop { border:2px dashed rgba(26,26,15,0.14); border-radius:0.7rem; padding:1.4rem; text-align:center; cursor:pointer; transition:all 0.2s; background:rgba(127,175,90,0.04); }
+  .file-drop:hover { border-color:var(--moss); background:rgba(45,80,22,0.04); }
+  .file-drop-icon { font-size:1.4rem; margin-bottom:0.3rem; }
+  .file-drop p { font-size:0.82rem; color:rgba(26,26,15,0.45); }
+  .file-drop strong { color:var(--moss); }
 
-  .testi-quote {
-    font-size: 1rem;
-    line-height: 1.7;
-    color: rgba(26,18,9,0.75);
-    font-style: italic;
-    margin-bottom: 1.5rem;
-  }
+  .fsub { width:100%; background:var(--moss); color:var(--cream); font-family:'Syne',sans-serif; font-weight:700; font-size:0.98rem; border:none; border-radius:3rem; padding:0.95rem 2rem; cursor:pointer; transition:all 0.25s cubic-bezier(0.34,1.56,0.64,1); margin-top:0.4rem; letter-spacing:0.02em; }
+  .fsub:hover { background:var(--ink); transform:scale(1.02); box-shadow:0 8px 24px rgba(26,26,15,0.28); }
+  .fstatus { font-size:0.78rem; margin-top:0.65rem; text-align:center; min-height:1rem; }
+  .fstatus.sending { color:var(--bark); }
+  .fstatus.success { color:var(--moss); font-weight:600; }
+  .fstatus.error   { color:#B22222; }
 
-  .testi-author {
-    display: flex;
-    align-items: center;
-    gap: 0.875rem;
-  }
+  .success-msg { display:none; text-align:center; padding:2.5rem 1.5rem; }
+  .success-msg.show { display:block; }
+  .success-msg .big-check { font-size:2.8rem; margin-bottom:0.9rem; }
+  .success-msg h3 { font-family:'Syne',sans-serif; font-weight:800; font-size:1.4rem; color:var(--moss); margin-bottom:0.5rem; }
+  .success-msg p { color:rgba(26,26,15,0.55); font-size:0.88rem; }
 
-  .testi-avatar {
-    width: 2.75rem; height: 2.75rem;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 1.2rem;
-    flex-shrink: 0;
-  }
+  /* ── SETUP GUIDE ── */
+  #setup { background:var(--ink); }
+  #setup .stitle { color:var(--cream); }
+  #setup .stag { color:var(--gold); }
+  .setup-wrap { display:grid; grid-template-columns:1fr 1.35fr; gap:4rem; align-items:start; }
+  .setup-intro p { font-size:0.92rem; color:rgba(245,240,232,0.55); line-height:1.78; margin-top:0.9rem; }
+  .url-row { margin-top:2rem; }
+  .url-row label { color:rgba(245,240,232,0.38); }
+  .url-wrap { position:relative; margin-top:0.4rem; }
+  .url-wrap input { background:rgba(245,240,232,0.07); border-color:rgba(245,240,232,0.13); color:var(--cream); font-size:0.82rem; padding-right:5.5rem; }
+  .url-wrap input::placeholder { color:rgba(245,240,232,0.25); }
+  .url-wrap input:focus { border-color:var(--sage); box-shadow:0 0 0 3px rgba(127,175,90,0.12); }
+  .save-btn { position:absolute; right:0.45rem; top:50%; transform:translateY(-50%); background:var(--moss); color:var(--cream); border:none; border-radius:0.5rem; padding:0.38rem 0.85rem; font-family:'Syne',sans-serif; font-weight:700; font-size:0.72rem; cursor:pointer; transition:background 0.2s; }
+  .save-btn:hover { background:var(--fern); }
+  .url-hint { font-size:0.72rem; color:rgba(245,240,232,0.28); margin-top:0.38rem; }
 
-  .av-1 { background: linear-gradient(135deg, #C9572A, #F4A11D); }
-  .av-2 { background: linear-gradient(135deg, #2A6B4A, #7AAF6E); }
-  .av-3 { background: linear-gradient(135deg, #4A9BB8, #A8D8EA); }
-
-  .testi-name {
-    font-family: 'Syne', sans-serif;
-    font-weight: 700;
-    font-size: 0.9rem;
-  }
-
-  .testi-biz {
-    font-size: 0.78rem;
-    color: var(--terracotta);
-  }
+  .setup-steps { display:flex; flex-direction:column; gap:1.1rem; }
+  .sstep { background:rgba(245,240,232,0.04); border:1px solid rgba(245,240,232,0.07); border-radius:0.9rem; padding:1.15rem 1.4rem; display:grid; grid-template-columns:2rem 1fr; gap:0.9rem; align-items:start; }
+  .ssnum { width:2rem; height:2rem; border-radius:50%; background:var(--moss); display:flex; align-items:center; justify-content:center; font-family:'Syne',sans-serif; font-weight:700; font-size:0.76rem; color:var(--cream); flex-shrink:0; }
+  .sstep h4 { font-family:'Syne',sans-serif; font-weight:700; font-size:0.9rem; color:var(--cream); margin-bottom:0.28rem; }
+  .sstep p { font-size:0.82rem; color:rgba(245,240,232,0.5); line-height:1.6; }
+  .code-block { background:rgba(0,0,0,0.4); border:1px solid rgba(245,240,232,0.08); border-radius:0.6rem; padding:1rem 1.2rem; margin-top:0.45rem; font-family:'Courier New',monospace; font-size:0.72rem; color:var(--sage); line-height:1.85; overflow-x:auto; white-space:pre; }
 
   /* ── FOOTER ── */
-  footer {
-    background: var(--ink);
-    color: var(--cream);
-    padding: 4rem 2.5rem 2rem;
-  }
-
-  .footer-top {
-    display: grid;
-    grid-template-columns: 2fr 1fr 1fr 1fr;
-    gap: 3rem;
-    margin-bottom: 3rem;
-  }
-
-  .footer-brand .nav-logo { font-size: 1.75rem; color: var(--sun); }
-  .footer-brand .nav-logo span { color: var(--cream); }
-
-  .footer-tagline {
-    font-size: 0.9rem;
-    color: rgba(253,246,232,0.45);
-    line-height: 1.6;
-    margin-top: 1rem;
-    max-width: 260px;
-  }
-
-  .footer-col h4 {
-    font-family: 'Syne', sans-serif;
-    font-weight: 700;
-    font-size: 0.8rem;
-    text-transform: uppercase;
-    letter-spacing: 0.1em;
-    color: rgba(253,246,232,0.4);
-    margin-bottom: 1rem;
-  }
-
-  .footer-col ul { list-style: none; display: flex; flex-direction: column; gap: 0.5rem; }
-
-  .footer-col a {
-    text-decoration: none;
-    font-size: 0.9rem;
-    color: rgba(253,246,232,0.65);
-    transition: color 0.2s;
-  }
-
-  .footer-col a:hover { color: var(--sun); }
-
-  .footer-bottom {
-    border-top: 1px solid rgba(253,246,232,0.08);
-    padding-top: 2rem;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 1rem;
-  }
-
-  .footer-bottom p { font-size: 0.8rem; color: rgba(253,246,232,0.3); }
-
-  .footer-socials { display: flex; gap: 1rem; }
-
-  .social-btn {
-    width: 2.25rem; height: 2.25rem;
-    border-radius: 50%;
-    background: rgba(253,246,232,0.07);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 0.9rem;
-    cursor: pointer;
-    transition: background 0.2s;
-    text-decoration: none;
-  }
-
-  .social-btn:hover { background: var(--terracotta); }
+  footer { background:#0C180A; color:var(--cream); padding:4rem 2.5rem 2rem; }
+  .ft { display:grid; grid-template-columns:2fr 1fr 1fr 1fr; gap:3rem; margin-bottom:2.8rem; }
+  .fbrand .nav-logo { font-size:1.65rem; color:var(--sage); }
+  .fbrand .nav-logo span { color:var(--clay); }
+  .ftagline { font-size:0.87rem; color:rgba(245,240,232,0.35); line-height:1.6; margin-top:0.9rem; max-width:250px; }
+  .fcol h4 { font-family:'Syne',sans-serif; font-weight:700; font-size:0.75rem; text-transform:uppercase; letter-spacing:0.1em; color:rgba(245,240,232,0.3); margin-bottom:0.9rem; }
+  .fcol ul { list-style:none; display:flex; flex-direction:column; gap:0.45rem; }
+  .fcol a { text-decoration:none; font-size:0.87rem; color:rgba(245,240,232,0.5); transition:color 0.2s; }
+  .fcol a:hover { color:var(--sage); }
+  .fb { border-top:1px solid rgba(245,240,232,0.07); padding-top:1.8rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem; }
+  .fb p { font-size:0.78rem; color:rgba(245,240,232,0.22); }
+  .fsocials { display:flex; gap:0.9rem; }
+  .sbtn { width:2.1rem; height:2.1rem; border-radius:50%; background:rgba(245,240,232,0.06); display:flex; align-items:center; justify-content:center; font-size:0.85rem; cursor:pointer; transition:background 0.2s; text-decoration:none; }
+  .sbtn:hover { background:var(--moss); }
 
   /* ── RESPONSIVE ── */
   @media (max-width: 900px) {
-    .hero { grid-template-columns: 1fr; padding-top: 7rem; }
-    .hero-mosaic { display: none; }
-    .portfolio-grid { grid-template-columns: 1fr 1fr; }
-    .port-card { grid-column: span 1 !important; }
-    .steps-row { grid-template-columns: 1fr; }
-    .steps-row::before { display: none; }
-    .form-grid { grid-template-columns: 1fr; }
-    .testimonials-row { grid-template-columns: 1fr; }
-    .footer-top { grid-template-columns: 1fr 1fr; }
-    nav { padding: 1rem 1.5rem; }
-    .nav-links { display: none; }
-    section { padding: 4rem 1.5rem; }
-    .form-row { grid-template-columns: 1fr; }
-    .field.full { grid-column: span 1; }
+    .hero { grid-template-columns:1fr; padding-top:7rem; }
+    .hero-mosaic { display:none; }
+    .port-grid { grid-template-columns:1fr 1fr; }
+    .pc { grid-column:span 1 !important; }
+    .steps { grid-template-columns:1fr; }
+    .steps::before { display:none; }
+    .form-wrap, .setup-wrap { grid-template-columns:1fr; }
+    .testi-grid { grid-template-columns:1fr; }
+    .ft { grid-template-columns:1fr 1fr; }
+    nav { padding:1rem 1.5rem; }
+    .nav-links { display:none; }
+    section { padding:4rem 1.5rem; }
+    .frow { grid-template-columns:1fr; }
+    .field.full { grid-column:span 1; }
+    #map { height:380px; }
   }
 </style>
 </head>
@@ -939,7 +353,7 @@
   <ul class="nav-links">
     <li><a href="#discover">Discover</a></li>
     <li><a href="#portfolio">Featured</a></li>
-    <li><a href="#how-it-works">How It Works</a></li>
+    <li><a href="#map-section">Map</a></li>
     <li><a href="#stories">Stories</a></li>
     <li><a href="#submit" class="nav-cta">List Your Business</a></li>
   </ul>
@@ -948,409 +362,397 @@
 <!-- HERO -->
 <section class="hero">
   <div class="hero-bg"></div>
-
+  <div class="hero-mountain"></div>
   <div class="hero-text">
-    <span class="hero-eyebrow">Nairobi's Business Discovery Platform</span>
+    <span class="hero-eyebrow">Nchiru, Meru — Local Business Directory</span>
     <h1>
-      <span class="line1">Find the</span>
-      <span class="line2">hidden gems</span>
-      <span class="line3">near you.</span>
+      <span class="l1">Support the</span>
+      <span class="l2">businesses</span>
+      <span class="l3">next door.</span>
     </h1>
-    <p class="hero-sub">
-      Wavumbuzi connects you with Nairobi's most exciting local businesses — from rooftop cafés to craft studios. Be an explorer, be a discoverer.
-    </p>
-    <div class="hero-actions">
-      <a href="#portfolio" class="btn-primary">Explore Businesses →</a>
-      <a href="#submit" class="btn-secondary">List Yours ✦</a>
+    <p class="hero-sub">Wavumbuzi shines a light on the brilliant local businesses of Nchiru and the wider Meru region. From fresh farm produce to warm neighbourhood eateries — find them all here.</p>
+    <div class="hero-btns">
+      <a href="#portfolio" class="btn btn-solid">Explore Businesses →</a>
+      <a href="#submit" class="btn btn-outline">List Yours ✦</a>
     </div>
     <div class="hero-stats">
-      <div>
-        <span class="stat-val">240+</span>
-        <span class="stat-label">Local Businesses</span>
-      </div>
-      <div>
-        <span class="stat-val">18</span>
-        <span class="stat-label">Neighbourhoods</span>
-      </div>
-      <div>
-        <span class="stat-val">12K</span>
-        <span class="stat-label">Monthly Visitors</span>
-      </div>
+      <div><span class="sv">45+</span><span class="sl">Local Businesses</span></div>
+      <div><span class="sv">6</span><span class="sl">Areas in Meru</span></div>
+      <div><span class="sv">800+</span><span class="sl">Monthly Visitors</span></div>
     </div>
   </div>
-
   <div class="hero-mosaic">
-    <div class="mosaic-card big mc-1">
-      <div class="card-inner">
-        <span class="card-emoji">☕</span>
-        <span class="card-label">Cafés & Coffee</span>
-      </div>
-    </div>
-    <div class="mosaic-card mc-2">
-      <div class="card-inner">
-        <span class="card-emoji" style="font-size:1.5rem;">🎨</span>
-        <span class="card-label">Arts</span>
-      </div>
-    </div>
-    <div class="mosaic-card mc-3">
-      <div class="card-inner">
-        <span class="card-emoji" style="font-size:1.5rem;">🥘</span>
-        <span class="card-label">Food</span>
-      </div>
-    </div>
-    <div class="mosaic-card mc-4">
-      <div class="card-inner">
-        <span class="card-emoji" style="font-size:1.5rem;">🌿</span>
-        <span class="card-label">Wellness</span>
-      </div>
-    </div>
-    <div class="mosaic-card mc-5">
-      <div class="card-inner">
-        <span class="card-emoji" style="font-size:1.5rem;">🛍️</span>
-        <span class="card-label">Shops</span>
-      </div>
-    </div>
+    <div class="mc big bg1"><div class="mc-in"><span class="mc-em">🌽</span><span class="mc-lbl">Fresh Produce</span></div></div>
+    <div class="mc bg2"><div class="mc-in"><span class="mc-em" style="font-size:1.4rem">💇</span><span class="mc-lbl">Salons</span></div></div>
+    <div class="mc bg3"><div class="mc-in"><span class="mc-em" style="font-size:1.4rem">🍲</span><span class="mc-lbl">Eateries</span></div></div>
+    <div class="mc bg4"><div class="mc-in"><span class="mc-em" style="font-size:1.4rem">🔧</span><span class="mc-lbl">Services</span></div></div>
+    <div class="mc bg5"><div class="mc-in"><span class="mc-em" style="font-size:1.4rem">🛒</span><span class="mc-lbl">Shops</span></div></div>
   </div>
 </section>
 
-<!-- DISCOVER / CATEGORIES -->
+<!-- CATEGORIES -->
 <section id="discover">
-  <div class="section-header">
-    <div>
-      <span class="section-tag">Browse by Category</span>
-      <h2 class="section-title">What are you<br>looking for?</h2>
-    </div>
-    <a href="#" class="see-all">All Categories →</a>
+  <div class="sh">
+    <div><span class="stag">Browse by Category</span><h2 class="stitle">What are you<br>looking for?</h2></div>
+    <a href="#" class="seeall">All Categories →</a>
   </div>
-  <div class="categories-grid">
-    <div class="cat-card"><span class="cat-icon">☕</span><span class="cat-name">Cafés</span><span class="cat-count">48 spots</span></div>
-    <div class="cat-card"><span class="cat-icon">🍽️</span><span class="cat-name">Restaurants</span><span class="cat-count">72 spots</span></div>
-    <div class="cat-card"><span class="cat-icon">🎨</span><span class="cat-name">Art & Craft</span><span class="cat-count">31 spots</span></div>
-    <div class="cat-card"><span class="cat-icon">💆</span><span class="cat-name">Wellness</span><span class="cat-count">25 spots</span></div>
-    <div class="cat-card"><span class="cat-icon">🛍️</span><span class="cat-name">Boutiques</span><span class="cat-count">39 spots</span></div>
-    <div class="cat-card"><span class="cat-icon">📚</span><span class="cat-name">Bookshops</span><span class="cat-count">12 spots</span></div>
-    <div class="cat-card"><span class="cat-icon">🎵</span><span class="cat-name">Music & Live</span><span class="cat-count">18 spots</span></div>
-    <div class="cat-card"><span class="cat-icon">🌿</span><span class="cat-name">Gardens</span><span class="cat-count">9 spots</span></div>
+  <div class="cat-grid">
+    <div class="cat-card"><span class="cat-icon">🌽</span><span class="cat-name">Fresh Produce</span><span class="cat-count">14 spots</span></div>
+    <div class="cat-card"><span class="cat-icon">🍲</span><span class="cat-name">Local Eateries</span><span class="cat-count">11 spots</span></div>
+    <div class="cat-card"><span class="cat-icon">💇</span><span class="cat-name">Salons & Barbers</span><span class="cat-count">9 spots</span></div>
+    <div class="cat-card"><span class="cat-icon">🛒</span><span class="cat-name">General Shops</span><span class="cat-count">7 spots</span></div>
+    <div class="cat-card"><span class="cat-icon">🔧</span><span class="cat-name">Repair & Services</span><span class="cat-count">5 spots</span></div>
+    <div class="cat-card"><span class="cat-icon">📱</span><span class="cat-name">M-Pesa & Airtime</span><span class="cat-count">8 spots</span></div>
+    <div class="cat-card"><span class="cat-icon">🌿</span><span class="cat-name">Miraa & Herbs</span><span class="cat-count">6 spots</span></div>
+    <div class="cat-card"><span class="cat-icon">🍞</span><span class="cat-name">Bakeries</span><span class="cat-count">4 spots</span></div>
   </div>
 </section>
 
-<!-- PORTFOLIO / FEATURED -->
+<!-- PORTFOLIO — placeholder image cards -->
 <section id="portfolio">
-  <div class="section-header">
-    <div>
-      <span class="section-tag">Handpicked for You</span>
-      <h2 class="section-title">Featured<br>Businesses</h2>
-    </div>
-    <a href="#" class="see-all">View All →</a>
+  <div class="sh">
+    <div><span class="stag">Handpicked for You</span><h2 class="stitle">Featured<br>Businesses</h2></div>
+    <a href="#" class="seeall">View All →</a>
   </div>
-  <div class="portfolio-grid">
-    <div class="port-card pc-1">
-      <div class="port-inner">
-        <span class="port-emoji">☕</span>
-        <div class="port-content">
-          <span class="port-badge">Café</span>
-          <p class="port-name">Kijiji Roast House</p>
-          <p class="port-location">📍 Westlands, Nairobi</p>
-        </div>
-      </div>
-    </div>
-    <div class="port-card pc-2">
-      <div class="port-inner">
-        <span class="port-emoji">🎨</span>
-        <div class="port-content">
-          <span class="port-badge">Art Studio</span>
-          <p class="port-name">Msanii Creative Hub</p>
-          <p class="port-location">📍 Kilimani, Nairobi</p>
-        </div>
-      </div>
-    </div>
-    <div class="port-card pc-3">
-      <div class="port-inner">
-        <span class="port-emoji">🌿</span>
-        <div class="port-content">
-          <span class="port-badge">Wellness</span>
-          <p class="port-name">Pumzika Spa & Garden</p>
-          <p class="port-location">📍 Karen, Nairobi</p>
-        </div>
-      </div>
-    </div>
-    <div class="port-card pc-4">
-      <div class="port-inner">
-        <span class="port-emoji">🛍️</span>
-        <div class="port-content">
-          <span class="port-badge">Boutique</span>
-          <p class="port-name">Mtindo Fashion House</p>
-          <p class="port-location">📍 Lavington, Nairobi</p>
-        </div>
-      </div>
-    </div>
-    <div class="port-card pc-5">
-      <div class="port-inner">
-        <span class="port-emoji">🍽️</span>
-        <div class="port-content">
-          <span class="port-badge">Restaurant</span>
-          <p class="port-name">Nyumbani Kitchen</p>
-          <p class="port-location">📍 Ngong Road, Nairobi</p>
-        </div>
-      </div>
-    </div>
+  <div class="port-grid">
+
+<!-- Card 1 -->
+<div class="pc">
+  <div class="pc-img">
+    <img src="https://tala.co.ke/wp-content/uploads/sites/2/2021/02/oranges-small-business-kenya.jpg?w=678" alt="Local Market">
   </div>
+  <div class="pc-overlay">
+    <span class="pc-badge">Fresh Produce</span>
+    <p class="pc-name">Mwenda's Farm Stand</p>
+    <p class="pc-loc">📍 Nchiru Market</p>
+  </div>
+</div>
+
+<!-- Card 2 -->
+<div class="pc">
+  <div class="pc-img">
+    <img src="data:image/jpeg;base64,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" alt="Business Image">
+  </div>
+  <div class="pc-overlay">
+    <span class="pc-badge">Local Eatery</span>
+    <p class="pc-name">Mama Ciku's Kitchen</p>
+    <p class="pc-loc">📍 Nchiru Town</p>
+  </div>
+</div>
+
+<!-- Card 3 -->
+<div class="pc">
+  <div class="pc-img">
+    <img src="https://imgs.search.brave.com/f-u8IVLK2c_XcqqvWnYnzk3DKe0TtU2iY66InpugZMI/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly9hbWFu/aXNwYS5jby5rZS9h/c3NldHMvaW1hZ2Vz/L2Jsb2cvbmV3czQu/anBn" alt="Salon">
+  </div>
+  <div class="pc-overlay">
+    <span class="pc-badge">Salon</span>
+    <p class="pc-name">Zawadi Hair Studio</p>
+    <p class="pc-loc">📍 Near Meru University</p>
+  </div>
+</div>
+
+<!-- Card 4 -->
+<div class="pc">
+  <div class="pc-img">
+    <img src="https://imgs.search.brave.com/8Rg6c35G_tT50wdpG9NsaRvuTEO6_Ww0b0_VZ6c60Ns/rs:fit:500:0:1:0/g:ce/aHR0cHM6Ly93d3cu/ZHBsZmVzdGl2ZS5j/b20vaW1hZ2VzL2Rw/bC0xOTk5LWJha2Vy/cy5wbmc" alt="Restaurant">
+  </div>
+  <div class="pc-overlay">
+    <span class="pc-badge">Bakery</span>
+    <p class="pc-name">Kilima Breads</p>
+    <p class="pc-loc">📍 Nchiru, Meru</p>
+  </div>
+</div>
+
+<!-- Card 5 -->
+<div class="pc">
+  <div class="pc-img">
+    <img src="https://imgs.search.brave.com/Bxvx6oiFvcI10G7sDbtjQWORxH37nip51gxbb04fiV8/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly9tcnRl/Y2hmaXguY28ua2Uv/d3AtY29udGVudC91/cGxvYWRzLzIwMjMv/MTAvUGhvbmUtVGVj/aG5pY2lhbi1OZWFy/LU1lLTEwMjR4NTYz/LndlYnA" alt="Street Food">
+  </div>
+  <div class="pc-overlay">
+    <span class="pc-badge">Repair & Services</span>
+    <p class="pc-name">Kamau Mobile Repairs</p>
+    <p class="pc-loc">📍 Nchiru Stage</p>
+  </div>
+</div>
+
+  </div>
+</section>
+
+<!-- MAP -->
+<section id="map-section">
+  <div class="sh">
+    <div><span class="stag">Find Them Near You</span><h2 class="stitle">Businesses on<br>the Map</h2></div>
+  </div>
+  <div id="map"></div>
 </section>
 
 <!-- HOW IT WORKS -->
-<section id="how-it-works">
-  <div class="section-header">
-    <span class="section-tag">Simple as 1–2–3</span>
-    <h2 class="section-title">How Wavumbuzi works</h2>
+<section id="how" style="padding-top:5.5rem;">
+  <div class="sh" style="justify-content:center;flex-direction:column;align-items:center;text-align:center;">
+    <span class="stag">Simple as 1–2–3</span>
+    <h2 class="stitle">How Wavumbuzi works</h2>
   </div>
-  <div class="steps-row">
+  <div class="steps">
     <div class="step">
-      <div class="step-num">1</div>
-      <h3 class="step-title">Explore the Map</h3>
-      <p class="step-desc">Browse businesses by category, neighbourhood, or vibe. Filter to find exactly the kind of local gem you're after.</p>
+      <div class="step-n">1</div>
+      <h3>Browse the Directory</h3>
+      <p>Search by category or area. Whether you're in Nchiru, passing through Meru town, or just around the corner — find what you need quickly.</p>
     </div>
     <div class="step">
-      <div class="step-num">2</div>
-      <h3 class="step-title">Discover & Connect</h3>
-      <p class="step-desc">Read stories, see photos, and get directions. Reach out directly to the business with one tap.</p>
+      <div class="step-n">2</div>
+      <h3>Connect Directly</h3>
+      <p>Get directions, call, or WhatsApp the business straight from their listing. No middlemen — just real community connections.</p>
     </div>
     <div class="step">
-      <div class="step-num">3</div>
-      <h3 class="step-title">Share Your Find</h3>
-      <p class="step-desc">Leave a review, share with friends, or save to your list. Help others discover the places you love.</p>
+      <div class="step-n">3</div>
+      <h3>Spread the Word</h3>
+      <p>Tell your neighbours about a business you love. Share their listing on WhatsApp and help the community grow together.</p>
     </div>
   </div>
 </section>
 
 <!-- TESTIMONIALS -->
 <section id="stories">
-  <div class="section-header">
-    <div>
-      <span class="section-tag">Community Voices</span>
-      <h2 class="section-title">Stories from<br>our explorers</h2>
-    </div>
+  <div class="sh">
+    <div><span class="stag">Community Voices</span><h2 class="stitle">Heard around<br>Nchiru</h2></div>
   </div>
-  <div class="testimonials-row">
-    <div class="testi-card">
-      <p class="testi-quote">"I never knew there was such an incredible pottery studio just 10 minutes from my house. Wavumbuzi completely changed how I discover my city."</p>
-      <div class="testi-author">
-        <div class="testi-avatar av-1">😊</div>
-        <div>
-          <p class="testi-name">Amina Wanjiru</p>
-          <p class="testi-biz">Explorer, Westlands</p>
-        </div>
-      </div>
+  <div class="testi-grid">
+    <div class="tcard">
+      <p class="tquote">"I always bought tomatoes from far away until Wavumbuzi showed me Mwenda's stand is just five minutes from my house. Fresh and cheap — I'll never go elsewhere."</p>
+      <div class="tauthor"><div class="tavatar ta1">👩</div><div><p class="tname">Grace Karimi</p><p class="tbiz">Resident, Nchiru</p></div></div>
     </div>
-    <div class="testi-card">
-      <p class="testi-quote">"Listing my bakery on Wavumbuzi brought in more walk-in customers in one month than my whole first year. The community here genuinely supports local."</p>
-      <div class="testi-author">
-        <div class="testi-avatar av-2">👨‍🍳</div>
-        <div>
-          <p class="testi-name">Brian Otieno</p>
-          <p class="testi-biz">Owner, Mkate Artisan Bakery</p>
-        </div>
-      </div>
+    <div class="tcard">
+      <p class="tquote">"Since listing my kitchen on Wavumbuzi, I get new customers every week who found me through the site. It has made a real difference for my small business."</p>
+      <div class="tauthor"><div class="tavatar ta2">👩‍🍳</div><div><p class="tname">Ciku Mutua</p><p class="tbiz">Owner, Mama Ciku's Kitchen</p></div></div>
     </div>
-    <div class="testi-card">
-      <p class="testi-quote">"As someone new to Nairobi, this platform was my guide to finding authentic, locally-owned places. Felt like having a city-savvy friend in my pocket."</p>
-      <div class="testi-author">
-        <div class="testi-avatar av-3">🧳</div>
-        <div>
-          <p class="testi-name">Priya Sharma</p>
-          <p class="testi-biz">New Resident, Kilimani</p>
-        </div>
-      </div>
+    <div class="tcard">
+      <p class="tquote">"My phone was broken and I didn't know where to take it. Found Kamau's repair shop on here, walked in, and it was fixed the same day. Very reliable."</p>
+      <div class="tauthor"><div class="tavatar ta3">👦</div><div><p class="tname">Peter Njogu</p><p class="tbiz">Resident, Nchiru</p></div></div>
     </div>
   </div>
 </section>
 
 <!-- SUBMIT FORM -->
 <section id="submit">
-  <div class="form-grid">
-    <div class="form-left">
-      <span class="section-tag">Be Discovered</span>
-      <h2 class="section-title">List your<br>business today.</h2>
-      <p class="form-tagline">
-        Join hundreds of Nairobi businesses reaching new customers every day through Wavumbuzi. It's free, fast, and your community is waiting.
-      </p>
-      <ul class="form-perks">
-        <li>Free listing — no hidden fees, ever</li>
-        <li>Your own profile page with photos & story</li>
-        <li>Appear in searches and category pages</li>
-        <li>Connect with thousands of local explorers</li>
-        <li>Track views and engagement from your dashboard</li>
+  <div class="form-wrap">
+    <div>
+      <span class="stag">Be Discovered</span>
+      <h2 class="stitle">Put your business<br>on the map.</h2>
+      <p class="form-tagline">Joining Wavumbuzi is free and takes just a few minutes. Let the Nchiru community know you exist — your next regular customer could find you today.</p>
+      <ul class="perks">
+        <li>Free listing — no fees, ever</li>
+        <li>Your own profile with photos and your story</li>
+        <li>Customers can WhatsApp you directly</li>
+        <li>Appear in category and area searches</li>
+        <li>Published within 2 days of submission</li>
       </ul>
     </div>
-    <div class="form-right">
-      <div class="submission-form" id="submissionForm">
-        <div class="form-row">
-          <div class="field">
-            <label for="bizName">Business Name</label>
-            <input type="text" id="bizName" placeholder="e.g. Kijiji Roast House">
-          </div>
-          <div class="field">
-            <label for="ownerName">Your Name</label>
-            <input type="text" id="ownerName" placeholder="Full name">
-          </div>
+    <div>
+      <div class="sform" id="sformEl">
+        <div class="frow">
+          <div class="field"><label for="bizName">Business Name</label><input type="text" id="bizName" placeholder="e.g. Mama Ciku's Kitchen"></div>
+          <div class="field"><label for="ownerName">Your Name</label><input type="text" id="ownerName" placeholder="Full name"></div>
         </div>
-        <div class="form-row">
-          <div class="field">
-            <label for="email">Email Address</label>
-            <input type="email" id="email" placeholder="hello@example.com">
-          </div>
-          <div class="field">
-            <label for="phone">Phone Number</label>
-            <input type="tel" id="phone" placeholder="+254 7xx xxx xxx">
-          </div>
+        <div class="frow">
+          <div class="field"><label for="phone">Phone Number</label><input type="tel" id="phone" placeholder="+254 7xx xxx xxx"></div>
+          <div class="field"><label for="whatsapp">WhatsApp Number</label><input type="tel" id="whatsapp" placeholder="+254 7xx xxx xxx"></div>
         </div>
-        <div class="form-row">
-          <div class="field">
-            <label for="category">Category</label>
-            <select id="category">
+        <div class="frow">
+          <div class="field"><label for="cat">Category</label>
+            <select id="cat">
               <option value="" disabled selected>Select a category</option>
-              <option>Café & Coffee</option>
-              <option>Restaurant & Food</option>
-              <option>Art & Craft</option>
-              <option>Wellness & Spa</option>
-              <option>Boutique & Fashion</option>
-              <option>Bookshop & Media</option>
-              <option>Music & Entertainment</option>
-              <option>Garden & Outdoors</option>
+              <option>Fresh Produce & Farms</option>
+              <option>Local Eatery & Restaurant</option>
+              <option>Salon & Barbershop</option>
+              <option>General Shop</option>
+              <option>Repair & Services</option>
+              <option>M-Pesa & Airtime</option>
+              <option>Miraa & Herbs</option>
+              <option>Bakery</option>
               <option>Other</option>
             </select>
           </div>
-          <div class="field">
-            <label for="neighbourhood">Neighbourhood</label>
-            <input type="text" id="neighbourhood" placeholder="e.g. Westlands">
-          </div>
+          <div class="field"><label for="loc">Location / Landmark</label><input type="text" id="loc" placeholder="e.g. Near Nchiru Stage"></div>
         </div>
-        <div class="field full">
-          <label for="description">Tell Your Story</label>
-          <textarea id="description" placeholder="What makes your business special? Share what visitors can expect..."></textarea>
-        </div>
+        <div class="field full"><label for="desc">Tell Your Story</label><textarea id="desc" placeholder="What do you sell or offer? What makes your business special to this community?"></textarea></div>
         <div class="field full">
           <label>Business Photos</label>
-          <div class="file-drop" onclick="document.getElementById('photoUpload').click()">
+          <div class="file-drop" onclick="document.getElementById('photos').click()">
             <div class="file-drop-icon">📸</div>
             <p><strong>Click to upload</strong> or drag & drop</p>
-            <p>PNG, JPG up to 5MB each · Max 6 photos</p>
-            <input type="file" id="photoUpload" accept="image/*" multiple style="display:none">
+            <p>PNG, JPG up to 5MB · Max 6 photos</p>
+            <input type="file" id="photos" accept="image/*" multiple style="display:none">
           </div>
         </div>
-        <button class="form-submit" onclick="handleSubmit()">Submit My Business ✦</button>
+        <button class="fsub" onclick="handleSubmit()">Submit My Business ✦</button>
+        <p class="fstatus" id="fstatus"></p>
       </div>
       <div class="success-msg" id="successMsg">
         <div class="big-check">🎉</div>
         <h3>You're on the map!</h3>
-        <p>Thanks for submitting. Our team will review your listing and get back to you within 2 business days.</p>
+        <p>Thanks for submitting. We'll review your listing and publish it within 2 business days. We'll reach you on WhatsApp once it's live.</p>
       </div>
     </div>
   </div>
 </section>
 
+
 <!-- FOOTER -->
 <footer>
-  <div class="footer-top">
-    <div class="footer-brand">
+  <div class="ft">
+    <div class="fbrand">
       <a href="#" class="nav-logo">Wavm<span>buzi</span></a>
-      <p class="footer-tagline">Nairobi's home for discovering brilliant local businesses, one neighbourhood at a time.</p>
+      <p class="ftagline">Nchiru's home for discovering the brilliant local businesses that make our community thrive.</p>
     </div>
-    <div class="footer-col">
-      <h4>Explore</h4>
-      <ul>
-        <li><a href="#">Cafés</a></li>
-        <li><a href="#">Restaurants</a></li>
-        <li><a href="#">Art & Craft</a></li>
-        <li><a href="#">Wellness</a></li>
-        <li><a href="#">Boutiques</a></li>
-      </ul>
-    </div>
-    <div class="footer-col">
-      <h4>Business</h4>
-      <ul>
-        <li><a href="#">List My Business</a></li>
-        <li><a href="#">Dashboard Login</a></li>
-        <li><a href="#">Pricing</a></li>
-        <li><a href="#">Success Stories</a></li>
-      </ul>
-    </div>
-    <div class="footer-col">
-      <h4>Company</h4>
-      <ul>
-        <li><a href="#">About Us</a></li>
-        <li><a href="#">Blog</a></li>
-        <li><a href="#">Contact</a></li>
-        <li><a href="#">Privacy Policy</a></li>
-      </ul>
-    </div>
+    <div class="fcol"><h4>Explore</h4><ul><li><a href="#">Fresh Produce</a></li><li><a href="#">Local Eateries</a></li><li><a href="#">Salons & Barbers</a></li><li><a href="#">General Shops</a></li><li><a href="#">M-Pesa & Services</a></li></ul></div>
+    <div class="fcol"><h4>Business</h4><ul><li><a href="#submit">List My Business</a></li><li><a href="#setup">Setup Guide</a></li><li><a href="#">Success Stories</a></li></ul></div>
+    <div class="fcol"><h4>About</h4><ul><li><a href="#">About Wavumbuzi</a></li><li><a href="#">Contact Us</a></li><li><a href="#">Privacy Policy</a></li></ul></div>
   </div>
-  <div class="footer-bottom">
-    <p>© 2025 Wavumbuzi. Made with ❤️ in Nairobi.</p>
-    <div class="footer-socials">
-      <a class="social-btn" href="#" title="Instagram">📸</a>
-      <a class="social-btn" href="#" title="Twitter/X">𝕏</a>
-      <a class="social-btn" href="#" title="WhatsApp">💬</a>
-      <a class="social-btn" href="#" title="Facebook">👍</a>
+  <div class="fb">
+    <p>© 2025 Wavumbuzi. Made with ❤️ in Nchiru, Meru.</p>
+    <div class="fsocials">
+      <a class="sbtn" href="#" title="WhatsApp">💬</a>
+      <a class="sbtn" href="#" title="Facebook">👍</a>
+      <a class="sbtn" href="#" title="Instagram">📸</a>
     </div>
   </div>
 </footer>
 
 <script>
-  // Form submit handler
-  function handleSubmit() {
-    const bizName = document.getElementById('bizName').value.trim();
-    const ownerName = document.getElementById('ownerName').value.trim();
-    const email = document.getElementById('email').value.trim();
-    const category = document.getElementById('category').value;
+// ── MAP ──
+const businesses = [
+  { name: "Mwenda's Farm Stand",    cat: "Fresh Produce",    loc: "Nchiru Market",        lat: 0.0760, lng: 37.6510 },
+  { name: "Mama Ciku's Kitchen",    cat: "Local Eatery",     loc: "Nchiru Town",          lat: 0.0748, lng: 37.6495 },
+  { name: "Zawadi Hair Studio",     cat: "Salon",            loc: "Near Nchiru School",   lat: 0.0772, lng: 37.6528 },
+  { name: "Kilima Breads",          cat: "Bakery",           loc: "Nchiru",               lat: 0.0735, lng: 37.6480 },
+  { name: "Kamau Mobile Repairs",   cat: "Repair & Services",loc: "Nchiru Stage",         lat: 0.0755, lng: 37.6545 },
+  { name: "Karibu Duka General",    cat: "General Shop",     loc: "Nchiru Centre",        lat: 0.0780, lng: 37.6502 },
+  { name: "Baraka M-Pesa & Airtime",cat: "M-Pesa & Airtime", loc: "Nchiru Main Road",     lat: 0.0742, lng: 37.6518 },
+  { name: "Meru Miraa Traders",     cat: "Miraa & Herbs",    loc: "Nchiru Junction",      lat: 0.0763, lng: 37.6472 },
+  { name: "Njiru Barbershop",       cat: "Salon & Barber",   loc: "Nchiru Stage",         lat: 0.0790, lng: 37.6533 },
+];
 
-    if (!bizName || !ownerName || !email || !category) {
-      alert('Please fill in all required fields: Business Name, Your Name, Email, and Category.');
-      return;
-    }
+const catColors = {
+  "Fresh Produce":    "#2D5016",
+  "Local Eatery":     "#6B3D1E",
+  "Salon":            "#5B8FA8",
+  "Bakery":           "#D4A535",
+  "Repair & Services":"#7B3FA0",
+  "General Shop":     "#4A7C2F",
+  "M-Pesa & Airtime": "#C4814A",
+  "Miraa & Herbs":    "#3D7A5A",
+  "Salon & Barber":   "#5B8FA8",
+};
 
-    document.getElementById('submissionForm').style.display = 'none';
+function makeIcon(cat) {
+  const color = catColors[cat] || "#2D5016";
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="32" height="40" viewBox="0 0 32 40">
+    <path d="M16 0C7.163 0 0 7.163 0 16c0 10 16 24 16 24s16-14 16-24C32 7.163 24.837 0 16 0z" fill="${color}"/>
+    <circle cx="16" cy="16" r="7" fill="white" opacity="0.9"/>
+  </svg>`;
+  return L.divIcon({
+    html: svg,
+    className: '',
+    iconSize: [32, 40],
+    iconAnchor: [16, 40],
+    popupAnchor: [0, -42]
+  });
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+  // Init map centred on Nchiru
+  const map = L.map('map', { zoomControl: true, scrollWheelZoom: false }).setView([0.0760, 37.6505], 15);
+
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+    maxZoom: 19
+  }).addTo(map);
+
+  businesses.forEach(b => {
+    const marker = L.marker([b.lat, b.lng], { icon: makeIcon(b.cat) }).addTo(map);
+    marker.bindPopup(`
+      <div class="map-popup">
+        <span class="map-popup-badge">${b.cat}</span>
+        <p class="map-popup-name">${b.name}</p>
+        <p class="map-popup-loc">📍 ${b.loc}</p>
+      </div>
+    `, { maxWidth: 220, minWidth: 180 });
+  });
+
+  // Pre-fill saved script URL
+  const saved = localStorage.getItem('wavumbuzi_script_url');
+  if (saved) document.getElementById('scriptUrl').value = saved;
+});
+
+// ── SAVE URL ──
+function saveUrl() {
+  const url = document.getElementById('scriptUrl').value.trim();
+  if (!url.startsWith('https://script.google.com')) {
+    alert('Please paste a valid Google Apps Script URL.'); return;
+  }
+  localStorage.setItem('wavumbuzi_script_url', url);
+  alert('✓ Script URL saved! Your form is now connected to Google Sheets.');
+}
+
+// ── FORM SUBMIT ──
+async function handleSubmit() {
+  const bizName  = document.getElementById('bizName').value.trim();
+  const ownerName= document.getElementById('ownerName').value.trim();
+  const phone    = document.getElementById('phone').value.trim();
+  const whatsapp = document.getElementById('whatsapp').value.trim();
+  const cat      = document.getElementById('cat').value;
+  const loc      = document.getElementById('loc').value.trim();
+  const desc     = document.getElementById('desc').value.trim();
+  const status   = document.getElementById('fstatus');
+
+  if (!bizName || !ownerName || !phone || !cat) {
+    status.textContent = 'Please fill in Business Name, Your Name, Phone, and Category.';
+    status.className = 'fstatus error'; return;
+  }
+
+  const scriptUrl = localStorage.getItem('wavumbuzi_script_url');
+  if (!scriptUrl) {
+    document.getElementById('sformEl').style.display = 'none';
     document.getElementById('successMsg').classList.add('show');
+    return;
   }
 
-  // Intersection Observer for fade-in animations
-  const observer = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        entry.target.style.opacity = '1';
-        entry.target.style.transform = 'translateY(0)';
-      }
+  status.textContent = 'Sending…'; status.className = 'fstatus sending';
+  try {
+    await fetch(scriptUrl, {
+      method: 'POST', mode: 'no-cors',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ bizName, ownerName, phone, whatsapp, cat, loc, desc })
     });
-  }, { threshold: 0.1 });
-
-  document.querySelectorAll('.cat-card, .port-card, .step, .testi-card').forEach(el => {
-    el.style.opacity = '0';
-    el.style.transform = 'translateY(24px)';
-    el.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
-    observer.observe(el);
-  });
-
-  // Stagger animations
-  document.querySelectorAll('.cat-card').forEach((el, i) => {
-    el.style.transitionDelay = `${i * 0.06}s`;
-  });
-  document.querySelectorAll('.port-card').forEach((el, i) => {
-    el.style.transitionDelay = `${i * 0.08}s`;
-  });
-  document.querySelectorAll('.testi-card').forEach((el, i) => {
-    el.style.transitionDelay = `${i * 0.1}s`;
-  });
-
-  // File drop feedback
-  const fileInput = document.getElementById('photoUpload');
-  const fileDrop = document.querySelector('.file-drop');
-  if (fileInput) {
-    fileInput.addEventListener('change', () => {
-      const count = fileInput.files.length;
-      fileDrop.querySelector('p:first-of-type').innerHTML = `<strong>${count} photo${count !== 1 ? 's' : ''} selected</strong> ✓`;
-      fileDrop.style.borderColor = '#2A6B4A';
-      fileDrop.style.background = 'rgba(42,107,74,0.05)';
-    });
+    document.getElementById('sformEl').style.display = 'none';
+    document.getElementById('successMsg').classList.add('show');
+  } catch {
+    status.textContent = 'Something went wrong. Please try again or contact us on WhatsApp.';
+    status.className = 'fstatus error';
   }
+}
+
+// ── SCROLL ANIMATIONS ──
+const obs = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) { e.target.style.opacity='1'; e.target.style.transform='translateY(0)'; } });
+}, { threshold: 0.08 });
+
+document.querySelectorAll('.cat-card, .pc, .step, .tcard, .sstep').forEach((el, i) => {
+  el.style.opacity = '0';
+  el.style.transform = 'translateY(22px)';
+  el.style.transition = `opacity 0.5s ease ${i*0.05}s, transform 0.5s ease ${i*0.05}s`;
+  obs.observe(el);
+});
+
+// ── FILE UPLOAD FEEDBACK ──
+document.getElementById('photos').addEventListener('change', function() {
+  const n = this.files.length;
+  const drop = this.closest('.file-drop');
+  drop.querySelector('p:first-of-type').innerHTML = `<strong>${n} photo${n!==1?'s':''} selected ✓</strong>`;
+  drop.style.borderColor = 'var(--moss)';
+  drop.style.background  = 'rgba(45,80,22,0.05)';
+});
 </script>
 </body>
 </html>
